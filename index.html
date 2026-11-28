@@ -92,12 +92,57 @@
         'cache-control': 'no-cache'
       },
       plugins: [
-        function (hook) {
+        function (hook, vm) {
+          function resolveRelPath(baseFile, targetHref) {
+            var hashIdx = targetHref.indexOf('#');
+            var pathPart = hashIdx >= 0 ? targetHref.slice(0, hashIdx) : targetHref;
+            var hashPart = hashIdx >= 0 ? targetHref.slice(hashIdx) : '';
+            if (!pathPart) return targetHref;
+            var decodedPath = pathPart;
+            try { decodedPath = decodeURIComponent(pathPart); } catch (e) {}
+            if (/^(https?:|mailto:|tel:|\/)/i.test(decodedPath)) return targetHref;
+
+            var baseDirParts = (baseFile || '').split('/');
+            baseDirParts.pop();
+            var cleanHref = decodedPath.replace(/\\/g, '/').replace(/^(\.\.\/)+/, function (dots) {
+              return dots;
+            });
+            // If link targets a top-level numbered section (00_..06_) with wrong ../ depth, anchor straight to root
+            var topMatch = cleanHref.match(/(?:^|\/)((?:0[0-6]_|README\.md).*)$/);
+            if (topMatch && cleanHref.indexOf('RpgCore/') === -1) {
+              baseDirParts = [];
+              cleanHref = topMatch[1];
+            }
+            var segs = cleanHref.split('/');
+            for (var i = 0; i < segs.length; i++) {
+              var s = segs[i];
+              if (!s || s === '.') continue;
+              if (s === '..') {
+                if (baseDirParts.length > 0) baseDirParts.pop();
+                else return null; // points outside docs repo (e.g. ../RpgCore)
+              } else {
+                baseDirParts.push(s);
+              }
+            }
+            var finalRel = baseDirParts.join('/');
+            if (/_新窗口交接\.md$/i.test(finalRel) || /^(CLAUDE|AGENTS)\.md$/i.test(finalRel) || /^RpgCore\//i.test(finalRel)) {
+              return null;
+            }
+            var encoded = baseDirParts.map(function (p) { return encodeURIComponent(p); }).join('/');
+            return '/' + encoded + hashPart;
+          }
+
           hook.beforeEach(function (markdown) {
+            var curFile = (vm && vm.route && vm.route.file) ? decodeURIComponent(vm.route.file) : '';
             return markdown
               .replace(/^>\s*\*\*AI 接手必读.*$/gm, '')
               .replace(/^>\s*\*\*三线协作总入口.*$/gm, '')
-              .replace(/^>\s*\*\*配套源文件.*$/gm, '');
+              .replace(/^>\s*\*\*配套源文件.*$/gm, '')
+              .replace(/\[([^\]]+)\]\(([^)\s]+\.md(?:#[^)\s]*)?)\)/g, function (full, label, href) {
+                var resolved = resolveRelPath(curFile, href);
+                if (!resolved) return '**' + label + '**';
+                return '[' + label + '](' + resolved + ')';
+              });
           });
         }
       ],
