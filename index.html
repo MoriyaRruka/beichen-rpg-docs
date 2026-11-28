@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>北辰 MC RPG · 世界观与系统企划库</title>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
+  <style>
+    :root { --theme-color: #3b82f6; }
+    .sidebar-nav > ul > li > p { font-weight: 700; color: #1e293b; margin-top: 12px; }
+    .markdown-section { max-width: 920px; }
+    .markdown-section table { display: table; width: 100%; }
+    #gate-overlay {
+      position: fixed; inset: 0; background: #0f172a; color: #f8fafc;
+      display: flex; align-items: center; justify-content: center; z-index: 99999;
+      font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+    }
+    .gate-card {
+      background: #1e293b; padding: 32px; border-radius: 12px; width: 340px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4); text-align: center;
+    }
+    .gate-card h2 { margin: 0 0 8px; font-size: 20px; }
+    .gate-card p { margin: 0 0 20px; font-size: 13px; color: #94a3b8; }
+    .gate-card input {
+      width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 15px;
+      margin-bottom: 12px; outline: none;
+    }
+    .gate-card button {
+      width: 100%; padding: 10px; border: none; border-radius: 8px;
+      background: #3b82f6; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .gate-err { color: #f87171; font-size: 13px; margin-top: 10px; display: none; }
+  </style>
+</head>
+<body>
+  <div id="gate-overlay" style="display:none;">
+    <div class="gate-card">
+      <h2>北辰 RPG 内部企划库</h2>
+      <p>请输入开发群访问口令查看最新设定</p>
+      <input id="gate-input" type="password" placeholder="输入访问口令..." autocomplete="off" />
+      <button id="gate-btn">进入文档库</button>
+      <div id="gate-err" class="gate-err">口令不对哦，请看群公告最新口令</div>
+    </div>
+  </div>
+
+  <div id="app">正在加载企划文档...</div>
+
+  <script>
+    // 默认口令：beichen（SHA-256 校验，通过后本机浏览器自动免输记住）
+    (function () {
+      var PASS_SHA256 = 'b0da7d240184ebd2008c3de02c00f774b896035cb5bfbe2121f10e7c8a5c01ed'; // "beichen"
+      var KEY = 'beichen_docs_unlocked_v1';
+      if (localStorage.getItem(KEY) === PASS_SHA256) return;
+
+      var overlay = document.getElementById('gate-overlay');
+      var input = document.getElementById('gate-input');
+      var btn = document.getElementById('gate-btn');
+      var err = document.getElementById('gate-err');
+      overlay.style.display = 'flex';
+
+      async function sha256Hex(text) {
+        var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text.trim()));
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      }
+
+      async function check() {
+        var h = await sha256Hex(input.value || '');
+        if (h === PASS_SHA256) {
+          localStorage.setItem(KEY, PASS_SHA256);
+          overlay.style.display = 'none';
+        } else {
+          err.style.display = 'block';
+        }
+      }
+      btn.addEventListener('click', check);
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+    })();
+
+    window.$docsify = {
+      name: '北辰 RPG 企划库',
+      loadSidebar: '_sidebar.md',
+      subMaxLevel: 2,
+      auto2top: true,
+      relativePath: false,
+      search: {
+        maxAge: 60000,
+        paths: 'auto',
+        placeholder: '搜索设定关键词（如：圣骸晶、红武、温水港）...',
+        noData: '未找到相关设定',
+        depth: 4
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/docsify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
+</body>
+</html>

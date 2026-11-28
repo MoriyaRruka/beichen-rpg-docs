@@ -1,9 +1,16 @@
 # 文档设定库专属过滤
-# 拒绝任何二进制资源、地形预览图、PDF文档，确保 Git 只存设定本身
+# 拒绝二进制资源、地形文件、旧导出件，确保 Git 只存最新设定正文与在线站点页面
 *.png
 *.jpg
 *.jpeg
+*.webp
 *.pdf
+*.docx
+*.doc
+*.ppt
+*.pptx
+*.terrain
+*.world
 *.zip
 *.jar
 *.tmp
@@ -13,6 +20,7 @@
 **/backup/**
 **/build/**
 **/dist/**
+归档/
+AGENTS.md
+CLAUDE.md
 .DS_Store
-# 但允许所有 Markdown 文档
-!*.md
