@@ -1,0 +1,18 @@
+# 文档设定库专属过滤
+# 拒绝任何二进制资源、地形预览图、PDF文档，确保 Git 只存设定本身
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.zip
+*.jar
+*.tmp
+*.bak
+**/temp/**
+**/cache/**
+**/backup/**
+**/build/**
+**/dist/**
+.DS_Store
+# 但允许所有 Markdown 文档
+!*.md

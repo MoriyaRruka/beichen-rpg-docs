@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>区域一 · 经典西幻（1.0 地图与副本规划蓝图）</title>
+<style>
+  :root {
+    --bg: #0f1722;
+    --panel: #162130;
+    --panel-2: #1c2a3d;
+    --border: #2a3d55;
+    --text: #e6eef8;
+    --muted: #93a7bf;
+    --gold: #eab308;
+    --cyan: #38bdf8;
+    --rose: #f43f5e;
+    --emerald: #34d399;
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .map-stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(circle at 60% 45%, #162538 0%, #0d1520 75%);
+  }
+  .topbar {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(15, 23, 34, 0.88);
+    backdrop-filter: blur(8px);
+    z-index: 10;
+  }
+  .topbar h1 { font-size: 16px; letter-spacing: 0.5px; }
+  .topbar .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .legend {
+    display: flex; gap: 14px; font-size: 12px; color: var(--muted);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .svg-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow: auto;
+  }
+  svg {
+    width: 100%;
+    max-width: 980px;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    background: #101c2a;
+  }
+  .node { cursor: pointer; transition: transform 0.15s ease; }
+  .node:hover circle.pulse { opacity: 0.45; }
+  .node.active circle.ring { stroke: #ffffff; stroke-width: 3; }
+
+  .sidebar {
+    width: 370px;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .side-head {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .side-head h2 { font-size: 18px; margin-bottom: 4px; }
+  .side-head p { font-size: 12px; color: var(--muted); }
+  .side-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .card h3 { font-size: 12px; color: var(--cyan); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.6px; }
+  .card p, .card li { font-size: 13px; line-height: 1.65; color: #dbe6f3; }
+  .card ul { padding-left: 16px; }
+  .quick-list {
+    padding: 14px 20px 20px;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+  .quick-list h3 { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .chip:hover, .chip.active { border-color: var(--cyan); color: #fff; background: #213752; }
+</style>
+</head>
+<body>
+  <div class="map-stage">
+    <div class="topbar">
+      <div>
+        <h1>区域一 · 经典西幻（1.0 地图与副本规划蓝图）</h1>
+        <div class="sub">点击地图上的地标或副本节点，右侧查看详细规划 · 动线：西南新手村 → 中部平原 → 裂谷矿区 → 王城圣树 → 东北脊骨山脉</div>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:#34d399"></i>地标 / 安全区</span>
+        <span><i class="dot" style="background:#f43f5e"></i>核心副本 (D1~D5)</span>
+        <span><i class="dot" style="background:#a78bfa"></i>狭间 / 遗迹入口</span>
+        <span><i class="dot" style="background:#eab308"></i>2.0 跨区接口</span>
+      </div>
+    </div>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 960 620" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="falseSky" cx="55%" cy="44%" r="52%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+            <stop offset="68%" stop-color="#1e3a5f" stop-opacity="0.08"/>
+            <stop offset="100%" stop-color="#0f1722" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="fogSea" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#3b1d36" stop-opacity="0.72"/>
+            <stop offset="65%" stop-color="#1e293b" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#101c2a" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="landGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#1e362f"/>
+            <stop offset="45%" stop-color="#233b36"/>
+            <stop offset="80%" stop-color="#2b3744"/>
+            <stop offset="100%" stop-color="#374151"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 雾污染死海 -->
+        <rect x="0" y="0" width="960" height="620" fill="#0d1724"/>
+        <rect x="0" y="0" width="330" height="620" fill="url(#fogSea)"/>
+        <text x="34" y="90" fill="#c084fc" font-size="14" font-weight="bold" opacity="0.8">雾污染死海（严禁横渡）</text>
+        <text x="34" y="112" fill="#94a3b8" font-size="11" opacity="0.75">强行出海将直接遭受精神污染</text>
+
+        <!-- 大陆1主体轮廓（依神躯演化） -->
+        <path d="M 165,485 C 140,445 170,395 215,375 C 245,360 275,310 325,275 C 390,230 465,175 560,130 C 660,82 775,70 865,115 C 915,140 925,235 890,320 C 855,405 795,480 690,515 C 575,555 435,550 320,530 C 240,516 190,520 165,485 Z"
+              fill="url(#landGrad)" stroke="#47667d" stroke-width="2.5"/>
+
+        <!-- 虚假蓝天光幕覆盖圈 -->
+        <circle cx="530" cy="285" r="295" fill="url(#falseSky)" stroke="#38bdf8" stroke-dasharray="6 6" stroke-opacity="0.35"/>
+        <text x="375" y="60" fill="#7dd3fc" font-size="12" opacity="0.8">▲ 「虚假蓝天」穹顶投影范围（边缘手掌处余温最先衰减）</text>
+
+        <!-- 脊骨天堑山脉（东北边界） -->
+        <path d="M 650,98 L 710,135 L 755,105 L 810,160 L 855,130 L 895,215 L 860,265 L 890,315"
+              fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+        <path d="M 675,125 L 735,165 L 785,135 L 835,195 L 870,240"
+              fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 5" opacity="0.5"/>
+        <text x="720" y="88" fill="#eab308" font-size="13" font-weight="bold">脊骨天堑（神躯脊背）</text>
+        <text x="720" y="106" fill="#cbd5e1" font-size="11">隔绝区域2 · 2.0 走地下隧道</text>
+
+        <!-- 苍白裂谷地陷 -->
+        <path d="M 520,415 C 560,390 625,405 665,445 C 630,475 565,475 515,445 Z"
+              fill="#1b1a24" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="535" y="485" fill="#f8fafc" font-size="12" font-weight="bold">苍白裂谷（外露神骨与神甲）</text>
+
+        <!-- 主线推进动线 -->
+        <path d="M 225,455 Q 320,400 390,350 T 525,285" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.8"/>
+        <path d="M 525,285 Q 565,360 585,425" fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="5 4" opacity="0.8"/>
+        <path d="M 525,285 Q 670,220 795,180" fill="none" stroke="#eab308" stroke-width="2" stroke-dasharray="4 5" opacity="0.7"/>
+
+        <!-- 节点们 -->
+        <!-- 1. 海边新手村 -->
+        <g class="node" data-id="village" transform="translate(225,455)">
+          <circle class="pulse" r="20" fill="#34d399" opacity="0.18"/>
+          <circle class="ring" r="10" fill="#34d399" stroke="#0f1722" stroke-width="2"/>
+          <text x="16" y="4" fill="#ecfdf5" font-size="13" font-weight="bold">海边新手村（神躯手掌）</text>
+          <text x="16" y="20" fill="#94a3b8" font-size="11">Lv.1~15 · 魔女小屋 / 海蚀崖</text>
+        </g>
+
+        <!-- D1 雾蚀海蚀洞 -->
+        <g class="node" data-id="d1" transform="translate(175,405)">
+          <circle class="pulse" r="18" fill="#f43f5e" opacity="0.22"/>
+          <circle class="ring" r="9" fill="#f43f5e" stroke="#0f1722" stroke-width="2"/>
+          <text x="-132" y="-10" fill="#fda4af" font-size="12" font-weight="bold">[D1] 雾蚀海蚀洞</text>
+          <text x="-132" y="6" fill="#cbd5e1" font-size="10">Lv.10~15 新手本</text>
+        </g>
+
+        <!-- 2. 神脉平原驿站 -->
+        <g class="node" data-id="plains" transform="translate(385,350)">
+          <circle class="pulse" r="16" fill="#34d399" opacity="0.16"/>
+          <circle class="ring" r="8" fill="#34d399" stroke="#0f1722" stroke-width="2"/>
+          <text x="-45" y="-15" fill="#dbeafe" font-size="12" font-weight="bold">神脉平原 &amp; 朝圣古道</text>
+          <text x="-45" y="-1" fill="#94a3b8" font-size="10">Lv.15~28 · 报信旅途 / 支线</text>
+        </g>
+
+        <!-- 3. 王城·圣树穹顶 & D5 -->
+        <g class="node" data-id="d5" transform="translate(525,285)">
+          <circle class="pulse" r="28" fill="#38bdf8" opacity="0.22"/>
+          <circle class="ring" r="13" fill="#f43f5e" stroke="#38bdf8" stroke-width="3"/>
+          <text x="20" y="-6" fill="#ffffff" font-size="14" font-weight="bold">王城 · 圣树穹顶 [D5 终局本]</text>
+          <text x="20" y="11" fill="#7dd3fc" font-size="11">神躯心脏 · 信仰女神坐镇 · 魔女师父决战</text>
+        </g>
+
+        <!-- D2 苍白裂谷矿井 -->
+        <g class="node" data-id="d2" transform="translate(588,430)">
+          <circle class="pulse" r="20" fill="#f43f5e" opacity="0.22"/>
+          <circle class="ring" r="10" fill="#f43f5e" stroke="#0f1722" stroke-width="2"/>
+          <text x="16" y="-2" fill="#fda4af" font-size="13" font-weight="bold">[D2] 苍白裂谷 · 失控矿井</text>
+          <text x="16" y="14" fill="#cbd5e1" font-size="11">Lv.28~35 · 核心刷材本（神躯矿石）</text>
+        </g>
+
+        <!-- D3 初代神之遗迹 -->
+        <g class="node" data-id="d3" transform="translate(465,220)">
+          <circle class="pulse" r="18" fill="#a78bfa" opacity="0.24"/>
+          <circle class="ring" r="9" fill="#a78bfa" stroke="#0f1722" stroke-width="2"/>
+          <text x="-165" y="-6" fill="#ddd6fe" font-size="12" font-weight="bold">[D3] 神之遗迹 · 沉睡残殿</text>
+          <text x="-165" y="10" fill="#cbd5e1" font-size="10">Lv.38~45 · 高难刷装秘境</text>
+        </g>
+
+        <!-- D4 安全屋狭间入口 -->
+        <g class="node" data-id="d4" transform="translate(440,305)">
+          <circle class="pulse" r="16" fill="#a78bfa" opacity="0.22"/>
+          <circle class="ring" r="8" fill="#a78bfa" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="-125" y="4" fill="#c4b5fd" font-size="12" font-weight="bold">[D4] 狭间锚点</text>
+          <text x="-125" y="18" fill="#94a3b8" font-size="10">安全屋 / 突破 / 位格</text>
+        </g>
+
+        <!-- 2.0 骨缝隧道入口 -->
+        <g class="node" data-id="tunnel" transform="translate(795,180)">
+          <circle class="pulse" r="18" fill="#eab308" opacity="0.22"/>
+          <circle class="ring" r="9" fill="#eab308" stroke="#0f1722" stroke-width="2"/>
+          <text x="-120" y="28" fill="#fde047" font-size="12" font-weight="bold">脊椎骨缝前哨（2.0 接口）</text>
+          <text x="-120" y="42" fill="#cbd5e1" font-size="10">1.0 赛季末世界事件 · 通往蒸汽区</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="side-head">
+      <span id="d-badge" class="badge" style="background:#1e3a5f;color:#7dd3fc;">主城 / 终局副本</span>
+      <h2 id="d-title">王城 · 圣树穹顶 [D5]</h2>
+      <p id="d-sub">神躯心脏 · 核心枢纽 &amp; 第四幕终局</p>
+    </div>
+    <div class="side-body">
+      <div class="card">
+        <h3>地貌与世界观</h3>
+        <p id="d-lore"></p>
+      </div>
+      <div class="card">
+        <h3>主线剧情与核心冲突</h3>
+        <p id="d-story"></p>
+      </div>
+      <div class="card">
+        <h3>副本机制 / 产出与建造清单</h3>
+        <ul id="d-items"></ul>
+      </div>
+    </div>
+    <div class="quick-list">
+      <h3>快速切换节点</h3>
+      <div class="chips" id="chips"></div>
+    </div>
+  </aside>
+
+<script>
+const DATA = {
+  village: {
+    badge: "起手安全区 · Lv.1~15", badgeBg: "#064e3b", badgeCol: "#6ee7b7",
+    title: "海边新手村（神躯手掌）",
+    sub: "第一幕起点 · 紧邻雾污染死海",
+    lore: "位于陨落神躯最末端的手掌位置，离心脏圣树最远，旧神余温最先散尽。村边海面终年弥漫不可横渡的雾污染，天空边缘已隐约可见虚假蓝天的色差。",
+    story: "主角被隐居于此的魔女师父收养长大。死海污染向村落蔓延，魔化野兽开始袭击居民。主角解围后受师父所托前往王城报信。",
+    items: [
+      "必建场景：海边渔村、悬崖魔女小屋、雾海警戒哨塔",
+      "核心 NPC：魔女师父（前期引路人）、定期送信的信使、边境村长",
+      "衔接副本：[D1] 雾蚀海蚀洞（就在村外礁石崖下）"
+    ]
+  },
+  d1: {
+    badge: "新手教学本 · Lv.10~15", badgeBg: "#4c0519", badgeCol: "#fda4af",
+    title: "[D1] 雾蚀海蚀洞",
+    sub: "第一幕破冰副本 · 1~4 人小队",
+    lore: "海崖下与外海相通的洞窟，因死海雾污染渗透，原本清澈的晶化洞窟开始长出诡异的暗色菌斑与结晶。",
+    story: "沿海蚀洞追查雾气渗入的路径，首次直面被外神气息侵蚀而疯狂的魔化林兽与海兽，将污染已深入海崖的见闻带回给魔女师父。",
+    items: [
+      "定位：教学走位、破韧与初识“污染值”机制",
+      "产出：1.0 初期过渡武器/防具、魔女草药（凡人技艺树入门材料）",
+      "建筑需求：独立小型洞窟副本实例，制作成本极低"
+    ]
+  },
+  plains: {
+    badge: "过渡野外区 · Lv.15~28", badgeBg: "#064e3b", badgeCol: "#6ee7b7",
+    title: "神脉平原 & 朝圣古道",
+    sub: "第一幕 → 第二幕旅途 · 野外探索与支线",
+    lore: "神躯前臂与胸腹化作的起伏丘陵与古道，遍布千年遗留的巨石碑与教会驿站，表面一派祥和的古典西幻风光。",
+    story: "主角前往王城报信途中，目睹教会基层巡礼队与王室运矿马车之间的剑拔弩张，埋下第二幕三方冲突的伏笔。",
+    items: [
+      "必建场景：朝圣驿站、运矿车队检查站、野外魔物营地",
+      "玩法：野外精英怪、护送/调查支线、采集基础打造素材"
+    ]
+  },
+  d2: {
+    badge: "核心刷材本 · Lv.28~35", badgeBg: "#4c0519", badgeCol: "#fda4af",
+    title: "[D2] 苍白裂谷 · 失控矿井",
+    sub: "第三幕高潮副本 · 1.0 最核心日常刷装/矿石本",
+    lore: "区域 1 唯一藏不住的破绽——地表塌陷直接露出巨型惨白神骨与残破神甲。王室在此秘密开采同时蕴含神力与污染的「神躯矿石」。",
+    story: "不知情的教会激进派（虔诚好人）夜袭矿区破坏封存阵，导致污染喷涌。玩家杀入矿道抢修锚点，见证信仰女神以凡躯强行吸干污染兜底。",
+    items: [
+      "核心产出：「神躯矿石」（1.0 中后期装备打造与强化核心资源）",
+      "机制特色：矿洞内双刃剑机制（借矿石神力增伤 vs 控制污染过载）",
+      "建筑需求：巨型白骨肋骨峡谷入口 + 地下多层采矿竖井副本"
+    ]
+  },
+  d3: {
+    badge: "高难秘境 · Lv.38~45", badgeBg: "#2e1065", badgeCol: "#ddd6fe",
+    title: "[D3] 神之遗迹 · 沉睡神国残殿",
+    sub: "支线高阶团本 · 4~6 人",
+    lore: "藏在圣树根系深处或裂谷地底的完整神国碎片，千年前神战瞬间被法则冻结保存，时间仿佛静止。",
+    story: "硬核探索与编年史解密核心——殿内壁画与残响将向玩家拼出千年前外神降临、诸神自斩的真实历史。",
+    items: [
+      "核心产出：1.0 毕业级纯净装备、双核觉醒稀有材料、千年神战残页",
+      "玩法定位：纯机制高难秘境，满足中后期硬核团队开荒需求"
+    ]
+  },
+  d4: {
+    badge: "核心枢纽 / 独立维度", badgeBg: "#2e1065", badgeCol: "#c4b5fd",
+    title: "[D4] 安全屋「狭间」& 权柄试炼",
+    sub: "全阶段枢纽 · 突破 / 双核觉醒 / 洗点 / 位格争夺",
+    lore: "诸神剥离神位后封存权柄的位面夹缝。表面绝对安全静谧，但一墙之隔的背面就是「里狭间」（4.0 揭晓）。",
+    story: "玩家在狭间深处直面古代回响，走出超越旧神局限的新路，完成 4+1 双核觉醒；也是全服强者争夺领域唯一「位格」的圣地。",
+    items: [
+      "功能集合：全图传送、顶层突破、4+1 双核觉醒、洗点",
+      "试炼副本：单人阶梯挑战本 + 全服位格守擂/挑战赛场"
+    ]
+  },
+  d5: {
+    badge: "主城 + 1.0 终局团本", badgeBg: "#1e3a5f", badgeCol: "#7dd3fc",
+    title: "王城 · 圣树穹顶 [D5]",
+    sub: "神躯心脏 · 信仰女神坐镇 · 第四幕穹顶决战",
+    lore: "整张地图的视觉中心。神躯心脏长出的巨型晶化圣树，撑起整片区域 1 的「虚假蓝天」，树下涌出纯净「源」圣泉。",
+    story: "终局决战！感知麻木的信仰女神将护天装置托付给挚友魔女师父；玩家不得不与遭高维认知污染、冷静而充满爱意地企图打碎虚假蓝天的师父一战。战斗中蓝天如玻璃碎裂，师父清醒后抽干女神污染纵身坠入「里狭间」。",
+    items: [
+      "必建场景：王城主城、教会大圣堂、圣树穹顶决战平台",
+      "演出亮点：BOSS 战二阶段「虚假蓝天裂开」，首次露出外部翻涌的雾污染",
+      "产出：1.0 赛季毕业纪念装、顶级材料与 2.0 远征凭证"
+    ]
+  },
+  tunnel: {
+    badge: "2.0 跨区接口", badgeBg: "#422006", badgeCol: "#fde047",
+    title: "脊骨天堑 · 脊椎骨缝前哨",
+    sub: "1.0 物理边界 · 2.0 蒸汽朋克区入口",
+    lore: "神躯脊背石化成的连绵巨山，天空被雾污染封死无法飞越，只能通过挖掘山体“脊椎骨缝”的地下隧道前往区域 2。",
+    story: "作为 1.0 赛季末全服世界事件：决定是由 2 区蒸汽先驱主动挖穿隧道，还是 1 区组织远征队打通骨缝。",
+    items: [
+      "建筑需求：宏伟巨型山脉背景板 + 封闭的地下隧道大门前哨",
+      "赛季价值：为 2.0 赛季提前造势，无缝衔接新大地图"
+    ]
+  }
+};
+
+const chipsEl = document.getElementById("chips");
+const nodes = document.querySelectorAll(".node");
+
+function render(id) {
+  const d = DATA[id];
+  if (!d) return;
+  const badge = document.getElementById("d-badge");
+  badge.textContent = d.badge;
+  badge.style.background = d.badgeBg;
+  badge.style.color = d.badgeCol;
+  document.getElementById("d-title").textContent = d.title;
+  document.getElementById("d-sub").textContent = d.sub;
+  document.getElementById("d-lore").textContent = d.lore;
+  document.getElementById("d-story").textContent = d.story;
+  document.getElementById("d-items").innerHTML = d.items.map(i => `<li>${i}</li>`).join("");
+
+  nodes.forEach(n => n.classList.toggle("active", n.dataset.id === id));
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.id === id));
+}
+
+Object.entries(DATA).forEach(([id, d]) => {
+  const btn = document.createElement("button");
+  btn.className = "chip";
+  btn.dataset.id = id;
+  btn.textContent = d.title.replace(/（.*?）/g, "");
+  btn.onclick = () => render(id);
+  chipsEl.appendChild(btn);
+});
+
+nodes.forEach(n => n.addEventListener("click", () => render(n.dataset.id)));
+render("d5");
+</script>
+</body>
+</html>
