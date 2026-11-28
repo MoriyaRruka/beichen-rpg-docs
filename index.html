@@ -80,10 +80,24 @@
 
     window.$docsify = {
       name: '北辰 RPG 企划库',
+      homepage: '00_世界观总纲_v1.0.md',
       loadSidebar: '_sidebar.md',
+      alias: {
+        '/.*/_sidebar.md': '/_sidebar.md'
+      },
       subMaxLevel: 2,
       auto2top: true,
-      relativePath: false,
+      relativePath: true,
+      plugins: [
+        function (hook) {
+          hook.beforeEach(function (markdown) {
+            return markdown
+              .replace(/^>\s*\*\*AI 接手必读.*$/gm, '')
+              .replace(/^>\s*\*\*三线协作总入口.*$/gm, '')
+              .replace(/^>\s*\*\*配套源文件.*$/gm, '');
+          });
+        }
+      ],
       search: {
         maxAge: 60000,
         paths: 'auto',

@@ -5,23 +5,25 @@ $Root = $PSScriptRoot
 # 1. Auto-generate _sidebar.md from current live Markdown folders so new/renamed files appear automatically
 $sb = [System.Text.StringBuilder]::new()
 [void]$sb.AppendLine('* **总览与导航**')
-[void]$sb.AppendLine('  * [目录导航与待定速查](README.md)')
 if (Test-Path -LiteralPath (Join-Path $Root '00_世界观总纲_v1.0.md')) {
-    [void]$sb.AppendLine('  * [00 世界观总纲 v1.0](00_世界观总纲_v1.0.md)')
+    [void]$sb.AppendLine('  * [00 世界观总纲 v1.0](/00_%E4%B8%96%E7%95%8C%E8%A7%82%E6%80%BB%E7%BA%B2_v1.0.md)')
 }
+[void]$sb.AppendLine('  * [目录结构与待定速查](/README.md)')
 
 $topDirs = Get-ChildItem -LiteralPath $Root -Directory | Where-Object {
     $_.Name -notmatch '^(\.|归档|temp|cache|backup|build|dist)'
 } | Sort-Object Name
 
 foreach ($dir in $topDirs) {
-    $mdFiles = @(Get-ChildItem -LiteralPath $dir.FullName -Filter '*.md' -Recurse -File | Sort-Object FullName)
+    $mdFiles = @(Get-ChildItem -LiteralPath $dir.FullName -Filter '*.md' -Recurse -File | Where-Object {
+        $_.Name -notlike '*_新窗口交接.md'
+    } | Sort-Object FullName)
     if ($mdFiles.Count -eq 0) { continue }
     $sectionTitle = $dir.Name -replace '_', ' '
     [void]$sb.AppendLine("* **$sectionTitle**")
     foreach ($f in $mdFiles) {
         $rel = $f.FullName.Substring($Root.Length).TrimStart('\', '/').Replace('\', '/')
-        $encodedRel = ($rel -split '/' | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/'
+        $encodedRel = '/' + (($rel -split '/' | ForEach-Object { [uri]::EscapeDataString($_) }) -join '/')
         $label = [IO.Path]::GetFileNameWithoutExtension($f.Name) -replace '_', ' · '
         [void]$sb.AppendLine("  * [$label]($encodedRel)")
     }
