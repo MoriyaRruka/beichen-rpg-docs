@@ -107,8 +107,8 @@
             var cleanHref = decodedPath.replace(/\\/g, '/').replace(/^(\.\.\/)+/, function (dots) {
               return dots;
             });
-            // If link targets a top-level numbered section (00_..06_) with wrong ../ depth, anchor straight to root
-            var topMatch = cleanHref.match(/(?:^|\/)((?:0[0-6]_|README\.md).*)$/);
+            // If link targets a top-level repo folder with wrong ../ depth, anchor straight to root
+            var topMatch = cleanHref.match(/(?:^|\/)((?:00_世界观总纲|01_编年史与势力版图|02_四大区域设定|03_核心系统与特殊区域|04_职业与旧神导师|05_剧情线与任务脚本|06_地图与参考素材|README\.md).*)$/);
             if (topMatch && cleanHref.indexOf('RpgCore/') === -1) {
               baseDirParts = [];
               cleanHref = topMatch[1];
