@@ -39,6 +39,10 @@ Write-Host "[1/2] 已根据最新文件夹自动刷新侧边栏目录 (_sidebar.
 if ($SkipPush) { return }
 
 Write-Host "[2/2] 正在提交并推送至 GitHub 远端企划库..." -ForegroundColor Cyan
+$sshKey = ($env:USERPROFILE -replace '\\', '/') + '/.ssh/id_ed25519_github'
+if (Test-Path -LiteralPath "$env:USERPROFILE\.ssh\id_ed25519_github") {
+    git -C $Root config core.sshCommand "ssh -i `"$sshKey`" -o IdentitiesOnly=yes"
+}
 git -C $Root add -A
 $status = git -C $Root status --porcelain
 if ([string]::IsNullOrWhiteSpace($status)) {
