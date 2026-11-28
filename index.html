@@ -87,7 +87,10 @@
       },
       subMaxLevel: 2,
       auto2top: true,
-      relativePath: true,
+      relativePath: false,
+      requestHeaders: {
+        'cache-control': 'no-cache'
+      },
       plugins: [
         function (hook) {
           hook.beforeEach(function (markdown) {
