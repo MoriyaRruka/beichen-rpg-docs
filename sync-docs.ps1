@@ -43,7 +43,7 @@ if ($SkipPush) { return }
 Write-Host "[2/2] 正在提交并推送至 GitHub 远端企划库..." -ForegroundColor Cyan
 $sshKey = ($env:USERPROFILE -replace '\\', '/') + '/.ssh/id_ed25519_github'
 if (Test-Path -LiteralPath "$env:USERPROFILE\.ssh\id_ed25519_github") {
-    git -C $Root config core.sshCommand "ssh -i `"$sshKey`" -o IdentitiesOnly=yes"
+    git -C $Root config core.sshCommand "ssh -i `"$sshKey`" -o IdentitiesOnly=yes -o HostName=ssh.github.com -o Port=443"
 }
 git -C $Root add -A
 $status = git -C $Root status --porcelain
@@ -52,6 +52,8 @@ if ([string]::IsNullOrWhiteSpace($status)) {
 } else {
     $ts = Get-Date -Format 'yyyy-MM-dd HH:mm'
     git -C $Root commit -m "docs: 更新企划设定 ($ts)"
+    if ($LASTEXITCODE -ne 0) { throw "git commit 失败 (exit=$LASTEXITCODE)" }
 }
 git -C $Root push -u origin main
+if ($LASTEXITCODE -ne 0) { throw "git push 失败 (exit=$LASTEXITCODE)" }
 Write-Host "[完成] 企划已同步推送！网页将在约 20~30 秒内自动刷新为最新版。" -ForegroundColor Green
