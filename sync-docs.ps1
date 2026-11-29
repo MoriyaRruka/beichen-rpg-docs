@@ -2,7 +2,38 @@
 $ErrorActionPreference = 'Stop'
 $Root = $PSScriptRoot
 
-# 1. Auto-generate _sidebar.md from current live Markdown folders so new/renamed files appear automatically
+# 0. Configure GitHub SSH over port 443 (avoids port 22 blocks) and pull teammates' latest commits first
+$sshKey = ($env:USERPROFILE -replace '\\', '/') + '/.ssh/id_ed25519_github'
+if (Test-Path -LiteralPath "$env:USERPROFILE\.ssh\id_ed25519_github") {
+    git -C $Root config core.sshCommand "ssh -i `"$sshKey`" -o IdentitiesOnly=yes -o HostName=ssh.github.com -o Port=443"
+}
+
+if (-not $SkipPush) {
+    Write-Host "[1/3] 正在拉取远端最新提交 (pull --rebase)..." -ForegroundColor Cyan
+    $dirtyBeforePull = git -C $Root status --porcelain
+    $didStash = $false
+    if (-not [string]::IsNullOrWhiteSpace($dirtyBeforePull)) {
+        git -C $Root stash push -u -m "auto-sync-before-pull" | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "git stash 失败 (exit=$LASTEXITCODE)" }
+        $didStash = $true
+    }
+
+    git -C $Root pull --rebase origin main
+    if ($LASTEXITCODE -ne 0) {
+        git -C $Root rebase --abort 2>$null
+        if ($didStash) { git -C $Root stash pop 2>$null }
+        throw "git pull --rebase 失败（可能存在冲突或网络异常），已自动回滚 rebase 保留本地改动。"
+    }
+
+    if ($didStash) {
+        git -C $Root stash pop
+        if ($LASTEXITCODE -ne 0) {
+            throw "拉取团队更新后恢复本地改动出现冲突（请检查 git status 中的冲突文件，勿直接推送冲突标记）。"
+        }
+    }
+}
+
+# 1. Auto-generate _sidebar.md from current live Markdown folders (including teammates' new files)
 $sb = [System.Text.StringBuilder]::new()
 [void]$sb.AppendLine('* **总览与导航**')
 if (Test-Path -LiteralPath (Join-Path $Root '00_世界观总纲_v1.0.md')) {
@@ -36,24 +67,26 @@ if (Test-Path -LiteralPath (Join-Path $Root '06_地图与参考素材\区域一_
 
 [IO.File]::WriteAllText((Join-Path $Root '_sidebar.md'), $sb.ToString(), [Text.UTF8Encoding]::new($false))
 [IO.File]::WriteAllText((Join-Path $Root '.nojekyll'), '', [Text.UTF8Encoding]::new($false))
-Write-Host "[1/2] 已根据最新文件夹自动刷新侧边栏目录 (_sidebar.md)。" -ForegroundColor Green
+Write-Host "[2/3] 已根据最新文件夹自动刷新侧边栏目录 (_sidebar.md)。" -ForegroundColor Green
 
 if ($SkipPush) { return }
 
-Write-Host "[2/2] 正在提交并推送至 GitHub 远端企划库..." -ForegroundColor Cyan
-$sshKey = ($env:USERPROFILE -replace '\\', '/') + '/.ssh/id_ed25519_github'
-if (Test-Path -LiteralPath "$env:USERPROFILE\.ssh\id_ed25519_github") {
-    git -C $Root config core.sshCommand "ssh -i `"$sshKey`" -o IdentitiesOnly=yes -o HostName=ssh.github.com -o Port=443"
-}
+Write-Host "[3/3] 正在检查并推送至 GitHub 远端企划库..." -ForegroundColor Cyan
 git -C $Root add -A
 $status = git -C $Root status --porcelain
 if ([string]::IsNullOrWhiteSpace($status)) {
-    Write-Host "当前没有新的设定改动需要推送，远端已是最新！" -ForegroundColor Yellow
+    Write-Host "当前没有新的本地设定改动需要提交。" -ForegroundColor Yellow
 } else {
     $ts = Get-Date -Format 'yyyy-MM-dd HH:mm'
     git -C $Root commit -m "docs: 更新企划设定 ($ts)"
     if ($LASTEXITCODE -ne 0) { throw "git commit 失败 (exit=$LASTEXITCODE)" }
 }
-git -C $Root push -u origin main
-if ($LASTEXITCODE -ne 0) { throw "git push 失败 (exit=$LASTEXITCODE)" }
-Write-Host "[完成] 企划已同步推送！网页将在约 20~30 秒内自动刷新为最新版。" -ForegroundColor Green
+
+$ahead = [int]((git -C $Root rev-list --count origin/main..HEAD) -join '').Trim()
+if ($ahead -gt 0) {
+    git -C $Root push -u origin main
+    if ($LASTEXITCODE -ne 0) { throw "git push 失败 (exit=$LASTEXITCODE)" }
+    Write-Host "[完成] 企划已同步推送！网页将在约 20~30 秒内自动刷新为最新版。" -ForegroundColor Green
+} else {
+    Write-Host "[完成] 远端与本地均已是最新，无需推送。" -ForegroundColor Green
+}
