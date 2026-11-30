@@ -25,6 +25,7 @@
 * **04 职业与旧神导师**
   * [大剑 · 基础接口与并行任务单](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E5%A4%A7%E5%89%91_%E5%9F%BA%E7%A1%80%E6%8E%A5%E5%8F%A3%E4%B8%8E%E5%B9%B6%E8%A1%8C%E4%BB%BB%E5%8A%A1%E5%8D%95.md)
   * [大剑 · 通用动作组设计草案](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E5%A4%A7%E5%89%91_%E9%80%9A%E7%94%A8%E5%8A%A8%E4%BD%9C%E7%BB%84%E8%AE%BE%E8%AE%A1%E8%8D%89%E6%A1%88.md)
+  * [greatsword-combined-v6](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E5%A4%A7%E5%89%91%E5%A4%96%E8%A7%82%E8%AE%BE%E8%AE%A1/output/imagegen/greatsword-combined-v6.md)
   * [greatsword-three-directions-v4](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E5%A4%A7%E5%89%91%E5%A4%96%E8%A7%82%E8%AE%BE%E8%AE%A1/output/imagegen/greatsword-three-directions-v4.md)
   * [standard-greatsword-mc-turnaround-v3](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E5%A4%A7%E5%89%91%E5%A4%96%E8%A7%82%E8%AE%BE%E8%AE%A1/output/imagegen/standard-greatsword-mc-turnaround-v3.md)
   * [standard-greatsword-mc-v2](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E5%A4%A7%E5%89%91%E5%A4%96%E8%A7%82%E8%AE%BE%E8%AE%A1/output/imagegen/standard-greatsword-mc-v2.md)
