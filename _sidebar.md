@@ -25,6 +25,10 @@
 * **04 职业与旧神导师**
   * [大剑 · 基础接口与并行任务单](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E5%A4%A7%E5%89%91_%E5%9F%BA%E7%A1%80%E6%8E%A5%E5%8F%A3%E4%B8%8E%E5%B9%B6%E8%A1%8C%E4%BB%BB%E5%8A%A1%E5%8D%95.md)
   * [大剑 · 通用动作组设计草案](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E5%A4%A7%E5%89%91_%E9%80%9A%E7%94%A8%E5%8A%A8%E4%BD%9C%E7%BB%84%E8%AE%BE%E8%AE%A1%E8%8D%89%E6%A1%88.md)
+  * [greatsword-three-directions-v4](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E5%A4%A7%E5%89%91%E5%A4%96%E8%A7%82%E8%AE%BE%E8%AE%A1/output/imagegen/greatsword-three-directions-v4.md)
+  * [standard-greatsword-mc-turnaround-v3](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E5%A4%A7%E5%89%91%E5%A4%96%E8%A7%82%E8%AE%BE%E8%AE%A1/output/imagegen/standard-greatsword-mc-turnaround-v3.md)
+  * [standard-greatsword-mc-v2](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E5%A4%A7%E5%89%91%E5%A4%96%E8%A7%82%E8%AE%BE%E8%AE%A1/output/imagegen/standard-greatsword-mc-v2.md)
+  * [standard-greatsword-v1](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E5%A4%A7%E5%89%91%E5%A4%96%E8%A7%82%E8%AE%BE%E8%AE%A1/output/imagegen/standard-greatsword-v1.md)
   * [玩家模型 · 武器动作与时装技术评估草案](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E7%8E%A9%E5%AE%B6%E6%A8%A1%E5%9E%8B_%E6%AD%A6%E5%99%A8%E5%8A%A8%E4%BD%9C%E4%B8%8E%E6%97%B6%E8%A3%85%E6%8A%80%E6%9C%AF%E8%AF%84%E4%BC%B0%E8%8D%89%E6%A1%88.md)
   * [武器参考库](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E6%AD%A6%E5%99%A8%E5%8F%82%E8%80%83%E5%BA%93.md)
   * [武器动作与时装 · 技术评估交接](/04_%E8%81%8C%E4%B8%9A%E4%B8%8E%E6%97%A7%E7%A5%9E%E5%AF%BC%E5%B8%88/%E6%AD%A6%E5%99%A8%E5%8A%A8%E4%BD%9C%E4%B8%8E%E6%97%B6%E8%A3%85_%E6%8A%80%E6%9C%AF%E8%AF%84%E4%BC%B0%E4%BA%A4%E6%8E%A5.md)
