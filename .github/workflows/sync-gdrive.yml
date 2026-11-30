@@ -1,0 +1,80 @@
+name: Sync RPG Docs to Google Drive
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "**/*.md"
+      - ".github/workflows/sync-gdrive.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-rpg-docs-gdrive
+  cancel-in-progress: false
+
+jobs:
+  sync-to-gdrive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secret configuration
+        id: check_secret
+        env:
+          GDRIVE_RCLONE_TOKEN: ${{ secrets.GDRIVE_RCLONE_TOKEN }}
+        run: |
+          if [ -z "$GDRIVE_RCLONE_TOKEN" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::尚未配置 GitHub Secret (GDRIVE_RCLONE_TOKEN)，本次跳过云端同步。"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_secret.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Install rclone
+        if: steps.check_secret.outputs.configured == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rclone
+
+      - name: Configure rclone for MC_RPG_企划同步/RPG世界观企划
+        if: steps.check_secret.outputs.configured == 'true'
+        env:
+          GDRIVE_RCLONE_TOKEN: ${{ secrets.GDRIVE_RCLONE_TOKEN }}
+        run: |
+          mkdir -p "$HOME/.config/rclone"
+          python3 - <<'PY'
+          import os, pathlib
+          token = os.environ["GDRIVE_RCLONE_TOKEN"].strip()
+          cfg = (
+              "[gdrive]\n"
+              "type = drive\n"
+              "scope = drive\n"
+              "root_folder_id = 1Jr-QmzkszPZkEMUdGLmHU1e780AQIz5r\n"
+              f"token = {token}\n"
+          )
+          path = pathlib.Path.home() / ".config/rclone/rclone.conf"
+          path.write_text(cfg, encoding="utf-8")
+          path.chmod(0o600)
+          PY
+
+      - name: Incremental copy active Markdown docs (no delete)
+        if: steps.check_secret.outputs.configured == 'true'
+        run: |
+          rclone copy . gdrive: \
+            --include "*.md" \
+            --exclude "归档/**" \
+            --exclude ".git/**" \
+            --exclude ".github/**" \
+            --checksum \
+            --drive-use-trash=true \
+            --stats-one-line -v
+
+      - name: Clean up rclone config
+        if: always()
+        run: rm -f "$HOME/.config/rclone/rclone.conf"
